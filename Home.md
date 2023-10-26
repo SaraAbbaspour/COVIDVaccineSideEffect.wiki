@@ -19,7 +19,3 @@ A `stratified k-fold` (k = 5) cross-validation was used to validate the performa
 * **Explainability**
 
 One concern about ML is that the results are “black box” and not interpretable. To address this, we chose TreeExplainer which uses `SHAP `values, a game theory method for assigning an importance value to variables based on their contribution to the model, and to explain the magnitude and direction of the contribution of each of the variables to the model prediction. This property therefore allows providing both new insights into the model’s variables and the relations between them. SHAP values were generated using the SHAP package (version 0.39.0 in Python). These values were used to obtain a visualization of the overall feature importance for the model. Then, to show how each variable contributed to the model’s output, we generated SHAP boxplots (by applying a seaborn (version 0.11.2) boxplot package in Python) for categorical variables (e.g., sex, race/ethnicity) and SHAP scatter plots for continuous variables (e.g., age). We also used SHAP’s local explainability feature (SHAP Waterfall plot) to display the effect of each of the variables for individual predictions.
-
-* **Results**
-
-
