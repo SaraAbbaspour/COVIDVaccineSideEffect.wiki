@@ -1,0 +1,25 @@
+* **Data**
+
+The dataset was created from MGB `electronic health record`’s COVID-19 Datamart and a `REDCap` (Research Electronic Data Capture) survey that collected self-reported symptoms for 1–3 days after each vaccination. For this report, we only used data from the first vaccination.
+Data from individuals were included if they (i) received an mRNA COVID-19 vaccine at a MGB site between December 2020 and April 2021, (ii) responded to at least one day of the REDCap survey, (iii) had documented time-of-day of administration of COVID-19 vaccine and (iv) did not have a COVID-19 diagnosis or positive polymerase chain reaction test within one week after the vaccination (because of overlap of disease and side-effect symptoms). 
+Variables considered as potentially associated factors for side effects were: `demographics` (age, sex (Female or Male), race (Asian, White, Black, or Other Race (i.e., Unknown/Missing, Other, Two or More, Declined, American Indian or Alaska Native, Native Hawaiian or Other Pacific Islander)), and ethnicity (Hispanic, Non-Hispanic, or Other Ethnicity (i.e., Unknown/Missing, or Declined))); `any note of Epinephrine Autoinjector Prescription` (e.g., EpiPen); `any history of allergy` (divided into Food, Vaccine, Medication, Insect sting, Seasonal, Latex and Other categories using coded and free-text data within the electronic health record allergy list); `any COVID-19 diagnosis/positive test prior to vaccination`; `vaccine manufacturer` (Pfizer: New York, NY, USA or Moderna: Cambridge, MA, USA); and `clock time of vaccine administration and/or appointment`. The number of different allergy history categories for an individual was summed. The variables considered for analysis were selected based on expert knowledge, feature selection approaches, and their availability in the database.
+Outcomes of interest were `side effects queried at days 1, 2 and 3 post-vaccination` by a REDCap survey. The questions and response options were:
+Allergic symptoms: (Yes/No) (i) Rash or itching; (ii) Hives; (iii) Swollen lips, tongue, eyes, or face; (iv) Respiratory symptoms (wheezing, chest tightness, or shortness of breath).
+Non-allergic symptoms: (None/lower severity/higher severity) (i) New headache; (ii) New fatigue; (iii) Joint pain; (iv) Muscle pain; (v) Fever.
+This study was approved by the MGB human research committee and MGB Occupational Health Services.
+
+* **Machine Learning Model**
+
+`XGBoost`, a tree-based ML model, was selected because of its execution speed and performance, high interpretability, and the possibility of identifying the strongest predictors by applying a model explanation such as TreeExplainer. XGBoost (with max_depth = 3, number of estimators = 50, and learning rate = 0.1) was applied to predict any allergic (yes vs. no) and any non-allergic (higher severity vs. none and lower severity) side effects reported for 3 days after the vaccination. The model was parametrized using a randomized search of different parameter settings with a 5-fold cross validation. Since the dataset is not balanced with respect to the dependent variables, upsampling (RandomOverSampler an imbalanced-learn (version 0.7.0) over_sampling package in Python) was used to increase the number of samples for the minority classes (i.e., the yes responses to allergic symptoms and the higher severity responses to non-allergic symptoms) in the training sets.
+
+* **Evaluation**
+
+A `stratified k-fold` (k = 5) cross-validation was used to validate the performance of the ML model. This method uses a large part of the data (80% of the data) to train the model, and a small part of the data (20% of the data) to test the model. The stratified cross-validation was repeated 10 times and the average and the standard deviation (SD) of F-score was calculated. This evaluation metrics has a range of 0 to 1, a higher value shows a better performance.
+
+* **Explainability**
+
+One concern about ML is that the results are “black box” and not interpretable. To address this, we chose TreeExplainer which uses `SHAP `values, a game theory method for assigning an importance value to variables based on their contribution to the model, and to explain the magnitude and direction of the contribution of each of the variables to the model prediction. This property therefore allows providing both new insights into the model’s variables and the relations between them. SHAP values were generated using the SHAP package (version 0.39.0 in Python). These values were used to obtain a visualization of the overall feature importance for the model. Then, to show how each variable contributed to the model’s output, we generated SHAP boxplots (by applying a seaborn (version 0.11.2) boxplot package in Python) for categorical variables (e.g., sex, race/ethnicity) and SHAP scatter plots for continuous variables (e.g., age). We also used SHAP’s local explainability feature (SHAP Waterfall plot) to display the effect of each of the variables for individual predictions.
+
+* **Results**
+
+
